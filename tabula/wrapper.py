@@ -459,9 +459,7 @@ def read_pdf_with_template(
     return dataframes
 
 
-def convert_into(
-    input_path, output_path, output_format="csv", java_options=None, **kwargs
-):
+def convert_into(input_path, output_path, output_format='csv', java_options=None, **kwargs):
     """Convert tables from PDF into a file.
 
     Args:
@@ -484,27 +482,25 @@ def convert_into(
     Returns:
         Nothing. Output file will be saved into `output_path`
     """
-
-    if output_path is None or len(output_path) == 0:
-        raise AttributeError("'output_path' shoud not be None or empty")
-
-    kwargs["output_path"] = output_path
-    kwargs["format"] = _extract_format_for_conversion(output_format)
-
     if java_options is None:
         java_options = []
-
     elif isinstance(java_options, str):
         java_options = shlex.split(java_options)
 
     # to prevent tabula-py from stealing focus on every call on mac
     if platform.system() == "Darwin":
-        r = "java.awt.headless"
-        if not any(filter(r.find, java_options)):
-            java_options = java_options + ["-Djava.awt.headless=true"]
+        if not any("java.awt.headless" in opt for opt in java_options):
+            java_options += ["-Djava.awt.headless=true"]
 
+    # Set the format for conversion
+    kwargs["format"] = _extract_format_for_conversion(output_format)
+    
+    # Set the output path
+    kwargs["output_path"] = output_path
+    
+    # Localize the input file (handles URLs, file-like objects, etc.)
     path, temporary = localize_file(input_path)
-
+    
     if not os.path.exists(path):
         raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
 

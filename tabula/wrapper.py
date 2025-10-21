@@ -72,7 +72,7 @@ def _run(java_options, options, path=None, encoding="utf-8"):
         )
 
     built_options = build_options(options)
-    args = ["java"] + java_options + ["-jar", _jar_path()] + built_options
+    args = built_options + ["java"] + java_options + ["-jar", _jar_path()]
     if path:
         args.append(path)
 

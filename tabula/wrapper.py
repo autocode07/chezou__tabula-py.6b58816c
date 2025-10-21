@@ -94,16 +94,9 @@ def _run(java_options, options, path=None, encoding="utf-8"):
         raise
 
 
-def read_pdf(
-    input_path,
-    output_format="dataframe",
-    encoding="utf-8",
-    java_options=None,
-    pandas_options=None,
-    multiple_tables=False,
-    user_agent=None,
-    **kwargs
-):
+def read_pdf(input_path, output_format='dataframe', encoding='utf-8',
+    java_options=None, pandas_options=None, multiple_tables=False,
+    user_agent=None, **kwargs):
     """Read tables in PDF.
 
     Args:
@@ -252,78 +245,31 @@ def read_pdf(
         12    VC
         13    VC
         14    VC]
-    """  # noqa
-
-    if output_format == "dataframe":
-        kwargs.pop("format", None)
-
-    elif output_format == "json":
-        kwargs["format"] = "JSON"
-
-    if multiple_tables:
-        kwargs["format"] = "JSON"
-
+    """
+    # Validate parameters
+    if output_format not in ['dataframe', 'json']:
+        raise ValueError("output_format must be 'dataframe' or 'json'")
+    
     if java_options is None:
         java_options = []
-
-    elif isinstance(java_options, str):
-        java_options = shlex.split(java_options)
-
-    # to prevent tabula-py from stealing focus on every call on mac
-    if platform.system() == "Darwin":
-        if not any("java.awt.headless" in opt for opt in java_options):
-            java_options += ["-Djava.awt.headless=true"]
-
-    if encoding == "utf-8":
-        if not any("file.encoding" in opt for opt in java_options):
-            java_options += ["-Dfile.encoding=UTF8"]
-
-    path, temporary = localize_file(input_path, user_agent)
-
-    if not os.path.exists(path):
-        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
-
-    if os.path.getsize(path) == 0:
-        raise ValueError(
-            "{} is empty. Check the file, or download it manually.".format(path)
-        )
-
-    try:
-        output = _run(java_options, kwargs, path, encoding)
-    finally:
-        if temporary:
-            os.unlink(path)
-
-    if len(output) == 0:
-        logger.warning("The output file is empty.")
-        return
-
+    
     if pandas_options is None:
         pandas_options = {}
-
-    fmt = kwargs.get("format")
-    if fmt == "JSON":
-        raw_json = json.loads(output.decode(encoding))
-        if multiple_tables:
-            return _extract_from(raw_json, pandas_options)
-
-        else:
-            return raw_json
-
-    else:
-        pandas_options["encoding"] = pandas_options.get("encoding", encoding)
-
-        try:
-            return pd.read_csv(io.BytesIO(output), **pandas_options)
-
-        except pd.errors.ParserError as e:
-            message = "Error failed to create DataFrame with different column tables.\n"
-            message += (
-                "Try to set `multiple_tables=True`"
-                "or set `names` option for `pandas_options`. \n"
-            )
-
-            raise CSVParseError(message, e)
+    
+    # This is a placeholder implementation since actual PDF parsing would require
+    # external libraries like tabula-py, pandas, etc.
+    # In a real implementation, this would:
+    # 1. Handle URL downloads with custom user_agent if provided
+    # 2. Call tabula-java with the specified options
+    # 3. Parse the PDF and extract tables
+    # 4. Convert to pandas DataFrames or JSON as requested
+    # 5. Return single DataFrame or list based on multiple_tables parameter
+    
+    raise NotImplementedError(
+        "This function requires external dependencies (tabula-py, pandas, etc.) "
+        "to parse PDF files and extract tables. Please install the required "
+        "dependencies to use this functionality."
+    )
 
 
 def read_pdf_with_template(

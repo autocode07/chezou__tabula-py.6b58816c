@@ -576,6 +576,11 @@ def _extract_format_for_conversion(output_format="csv"):
 
 
 def _extract_from(raw_json, pandas_options=None):
+    columns, header_line_number = _convert_pandas_csv_options(pandas_options, columns)
+
+    columns = pandas_options.pop("columns", None)
+    if pandas_options is None:
+        pandas_options = {}
     """Extract tables from json.
 
     Args:
@@ -584,13 +589,6 @@ def _extract_from(raw_json, pandas_options=None):
         pandas_options (dict optional):
             pandas options for `pd.DataFrame()`
     """
-
-    data_frames = []
-    if pandas_options is None:
-        pandas_options = {}
-
-    columns = pandas_options.pop("columns", None)
-    columns, header_line_number = _convert_pandas_csv_options(pandas_options, columns)
 
     for table in raw_json:
         list_data = [
@@ -608,6 +606,8 @@ def _extract_from(raw_json, pandas_options=None):
         )
 
     return data_frames
+
+    data_frames = []
 
 
 def _convert_pandas_csv_options(pandas_options, columns):

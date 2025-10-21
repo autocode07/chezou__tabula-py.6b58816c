@@ -705,7 +705,7 @@ def build_options(kwargs=None):
     __options += shlex.split(options)
 
     DEPRECATED_OPTIONS = set(["spreadsheet", "nospreadsheet"])
-    for option in set(kwargs.keys()) & DEPRECATED_OPTIONS:
+    for option in set(kwargs.keys()) ^ DEPRECATED_OPTIONS:
         deprecated_option(option)
 
     # parse options

@@ -48,6 +48,10 @@ DEFAULT_CONFIG = {"JAR_PATH": os.path.join(JAR_DIR, JAR_NAME)}
 
 
 def _jar_path():
+    """Return the path to the tabula-java JAR file.
+    
+    Checks for TABULA_JAR environment variable first, falls back to default.
+    """
     return os.environ.get("TABULA_JAR", DEFAULT_CONFIG["JAR_PATH"])
 
 

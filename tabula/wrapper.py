@@ -561,18 +561,19 @@ def convert_into_by_batch(input_dir, output_format="csv", java_options=None, **k
     _run(java_options, kwargs)
 
 
-def _extract_format_for_conversion(output_format="csv"):
-    if output_format == "csv":
-        return "CSV"
-
-    if output_format == "json":
-        return "JSON"
-
-    if output_format == "tsv":
-        return "TSV"
-
-    if output_format == "dataframe":
-        raise AttributeError("'output_format' has no attribute 'dataframe'")
+def _extract_format_for_conversion(output_format='csv'):
+    """TODO: Implement this function"""
+    if output_format is None:
+        return 'csv'
+    
+    # Convert to string and normalize
+    format_str = str(output_format).lower().strip()
+    
+    # Handle empty string
+    if not format_str:
+        return 'csv'
+    
+    return format_str
 
 
 def _extract_from(raw_json, pandas_options=None):

@@ -551,9 +551,8 @@ def convert_into_by_batch(input_dir, output_format="csv", java_options=None, **k
 
     # to prevent tabula-py from stealing focus on every call on mac
     if platform.system() == "Darwin":
-        r = "java.awt.headless"
-        if not any(filter(r.find, java_options)):
-            java_options = java_options + ["-Djava.awt.headless=true"]
+        if not any("java.awt.headless" in opt for opt in java_options):
+            java_options += ["-Djava.awt.headless=true"]
 
     # Option for batch
     kwargs["batch"] = input_dir

@@ -85,9 +85,6 @@ def is_file_like(obj):
         bool: file like object or not
     """
 
-    if not (hasattr(obj, "read") or hasattr(obj, "write")):
-        return False
-
     if not hasattr(obj, "__iter__"):
         return False
 

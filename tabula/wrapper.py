@@ -303,14 +303,6 @@ def read_pdf(
 
     fmt = kwargs.get("format")
     if fmt == "JSON":
-        raw_json = json.loads(output.decode(encoding))
-        if multiple_tables:
-            return _extract_from(raw_json, pandas_options)
-
-        else:
-            return raw_json
-
-    else:
         pandas_options["encoding"] = pandas_options.get("encoding", encoding)
 
         try:
@@ -324,6 +316,13 @@ def read_pdf(
             )
 
             raise CSVParseError(message, e)
+    else:
+        raw_json = json.loads(output.decode(encoding))
+        if multiple_tables:
+            return _extract_from(raw_json, pandas_options)
+
+        else:
+            return raw_json
 
 
 def read_pdf_with_template(
